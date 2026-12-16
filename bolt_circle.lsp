@@ -1,0 +1,20 @@
+;; Calculate and draw equally spaced holes on a bolt circle.
+(defun c:BOLTCALC (/ cen bcd n hr i ang x y)
+  (setq cen (getpoint "\nBolt circle center: "))
+  (if cen (setq bcd (getdist cen "\nBolt circle diameter: ")))
+  (if (and bcd (> bcd 0.0)) (setq n (getint "\nNumber of holes: ")))
+  (if (and n (< n 1)) (setq n nil))
+  (if n (setq hr (getdist "\nHole radius: ")))
+  (if (and cen bcd n hr (> hr 0.0))
+    (progn
+      (setq i 0)
+      (repeat n
+        (setq ang (/ (* 2.0 pi i) n))
+        (setq x (+ (car cen) (* (/ bcd 2.0) (cos ang))))
+        (setq y (+ (cadr cen) (* (/ bcd 2.0) (sin ang))))
+        (command "_.CIRCLE" (list x y (if (caddr cen) (caddr cen) 0.0)) hr)
+        (setq i (1+ i)))
+      (princ (strcat "\nPitch circle diameter=" (rtos bcd 2 3)
+        " Holes=" (itoa n) " Hole diameter=" (rtos (* 2.0 hr) 2 3)))
+    )) (princ))
+(princ "\nLoaded BOLTCALC. Type BOLTCALC to calculate and draw.") (princ)
